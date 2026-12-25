@@ -1,6 +1,6 @@
 % evaluate_detector.m
 % =========================================================================
-% Evaluate a trained Complex-YOLOv4 detector and report per-class metrics.
+% Evaluate a trained YOLOv4 detector and report per-class metrics.
 %
 % Author : Ahmed Abdelkader
 % Project: End-to-End LiDAR Object Detection with YOLOv4 (MATLAB + Python)

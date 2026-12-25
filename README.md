@@ -4,11 +4,9 @@
 **License:** MIT  
 **Platform:** MATLAB R2021a+ · Python 3.8+
 
-> Bachelor's thesis project implementing an end-to-end 3D object detection
-> pipeline for Livox LiDAR sensors.  Raw `.lvx` scans are converted to
-> Bird's-Eye-View (BEV) images, a Complex-YOLOv4 model is trained in
-> MATLAB, and performance is evaluated using AP, AOS, Precision, Recall,
-> and BEV IoU metrics.
+This bachelor's thesis project converts Livox scans into 2D bird's-eye-view (BEV) images and detects cars and pedestrians with MATLAB's `yolov4ObjectDetector`. The published detector returns axis-aligned boxes in the BEV image.
+
+**Average precision reported in the thesis:** cars **0.496** · pedestrians **0.250**. See [Results](#results) for the evaluation thresholds.
 
 ---
 
@@ -16,7 +14,7 @@
 
 ```
 .lvx files          .pcd files         BEV images (.png)
-(Livox raw)  -->  (point cloud)  -->  (3-channel map)  -->  Complex-YOLOv4 (MATLAB)
+(Livox raw)  -->  (point cloud)  -->  (3-channel map)  -->  YOLOv4 (MATLAB)
                                                                     |
                                                   Detections  <-----+
                                                   AP / AOS / BEV IoU metrics
@@ -28,7 +26,7 @@
 | 2 · PCD -> BEV image | `matlab/generate_bev.m` / `python/pcd_to_bev.py` | MATLAB / Python |
 | 3 · Dataset splitting | `python/generate_splits.py` | Python |
 | 4 · Prepare datastores + anchors | `matlab/prepare_training_data.m` | MATLAB |
-| 5 · Train Complex-YOLOv4 | `matlab/train_yolov4.m` | MATLAB |
+| 5 · Train YOLOv4 | `matlab/train_yolov4.m` | MATLAB |
 | 6 · Inference | `matlab/detect_objects.m` | MATLAB |
 | 7 · Export GT | `matlab/export_ground_truth.m` | MATLAB |
 | 8 · Evaluate AP / AOS / BEV IoU | `matlab/evaluate_detector.m` | MATLAB |
@@ -57,7 +55,7 @@
 |-- matlab/
 |   |-- generate_bev.m             # PCD -> 3-channel BEV PNG (height/intensity/density)
 |   |-- prepare_training_data.m    # Build datastores, estimate anchors
-|   |-- train_yolov4.m             # Complex-YOLOv4 (thesis hyperparameters)
+|   |-- train_yolov4.m             # YOLOv4 (thesis hyperparameters)
 |   |-- detect_objects.m           # Batch inference -> detection .txt files
 |   |-- export_ground_truth.m      # YOLO GT -> KITTI-inspired format
 |   |-- evaluate_detector.m        # PR curves, AP, AOS, BEV IoU plots
@@ -152,7 +150,7 @@ python python/generate_splits.py --bev_dir data/bev/images/ \
 run('matlab/prepare_training_data.m')
 ```
 
-### Step 5 — Train Complex-YOLOv4 (MATLAB)
+### Step 5 — Train YOLOv4 (MATLAB)
 
 ```matlab
 run('matlab/train_yolov4.m')
@@ -232,18 +230,14 @@ volumetric IoU and are provided for future use with annotated 3-D datasets.
 
 ## Results
 
-BEV-based evaluation on the own Livox dataset (collected and annotated as
-part of the thesis). IoU thresholds follow KITTI convention.
+Average precision reported in the evaluation chapter of the [thesis](docs/Abdelkader-_Ahmed_Thesis%20final%20submission.pdf) on the Livox dataset collected and annotated for the project.
 
-| Class | AP (BEV) | AOS | IoU threshold |
-|-------|---------|-----|---------------|
-| **Car** | **0.496** | **0.496** | 0.7 |
-| **Pedestrian** | **0.250** | **0.250** | 0.5 |
-| Cyclist | — | — | 0.5 (insufficient samples) |
+| Class | AP (BEV) | IoU threshold |
+|-------|---------:|--------------:|
+| Car | **0.496** | 0.7 |
+| Pedestrian | **0.250** | 0.5 |
 
-> AP and AOS computed via 11-point PASCAL VOC interpolation on BEV detections.
-> AOS equals AP because BEV labels carry no yaw annotation (delta_yaw = 0
-> for all matched detections). See the Evaluation Scope section above.
+In one thesis trial, pedestrian detections aligned poorly with the labelled boxes near the sensor. Mean intersection over union was below 0.30 in that trial.
 
 ---
 

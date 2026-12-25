@@ -1,6 +1,6 @@
 % train_yolov4.m
 % =========================================================================
-% Train a Complex-YOLOv4 object detector on BEV LiDAR images.
+% Train a YOLOv4 object detector on BEV LiDAR images.
 %
 % Author : Ahmed Abdelkader
 % Project: End-to-End LiDAR Object Detection with YOLOv4 (MATLAB + Python)
@@ -36,7 +36,7 @@ MINI_BATCH_SIZE   = 16;
 INIT_LR           = 0.001;
 WARMUP_PERIOD     = 500;     % iterations (not epochs)
 L2_REG            = 0.001;
-PENALTY_THRESHOLD = 0.5;     % Complex-YOLO confidence IoU penalty boundary
+PENALTY_THRESHOLD = 0.5;     % YOLO confidence IoU penalty boundary
 MOMENTUM          = 0.9;
 INPUT_SIZE        = [416, 416, 3];
 NETWORK           = 'csp-darknet53-coco';   % backbone
@@ -87,7 +87,7 @@ anchorBoxes = loaded.anchorBoxes;
 fprintf('Anchor boxes loaded from %s\n', ANCHOR_FILE);
 
 % ---- Build detector ------------------------------------------------------
-fprintf('Creating Complex-YOLOv4 detector (%s) ...\n', NETWORK);
+fprintf('Creating YOLOv4 detector (%s) ...\n', NETWORK);
 detector = yolov4ObjectDetector(NETWORK, classNames, anchorBoxes, ...
                                 'InputSize', INPUT_SIZE);
 
@@ -131,7 +131,7 @@ options = trainingOptions('sgdm', ...
     'ExecutionEnvironment',   'auto');
 
 % ---- Train ---------------------------------------------------------------
-fprintf('\n=== Starting Complex-YOLOv4 training ===\n\n');
+fprintf('\n=== Starting YOLOv4 training ===\n\n');
 t_start = tic;
 [detector, trainingInfo] = trainYOLOv4ObjectDetector(trainData, detector, options);
 elapsed = toc(t_start);
@@ -139,7 +139,7 @@ fprintf('\nTraining finished in %.1f s (%.1f min)\n', elapsed, elapsed/60);
 
 % ---- Save final model ----------------------------------------------------
 timestamp  = datestr(now, 'yyyymmdd_HHMMSS');  %#ok<TNOW1,DATST>
-model_file = fullfile(MODEL_DIR, sprintf('complex_yolov4_bev_%s.mat', timestamp));
+model_file = fullfile(MODEL_DIR, sprintf('yolov4_bev_%s.mat', timestamp));
 save(model_file, 'detector', 'trainingInfo', 'classNames', 'anchorBoxes', ...
      'MAX_EPOCHS', 'MINI_BATCH_SIZE', 'INIT_LR', 'L2_REG', 'PENALTY_THRESHOLD');
 fprintf('Model saved to: %s\n', model_file);
@@ -150,7 +150,7 @@ copyfile(model_file, latest_file);
 fprintf('Latest model -> %s\n', latest_file);
 
 % ---- Training-loss plot --------------------------------------------------
-figure('Name', 'Complex-YOLOv4 Training');
+figure('Name', 'YOLOv4 Training');
 subplot(1, 2, 1);
 plot(trainingInfo.TrainingLoss, 'b-', 'LineWidth', 1.2, 'DisplayName', 'Training');
 hold on;
@@ -168,7 +168,7 @@ if ~isempty(lr_vals)
     title('LR schedule'); grid on;
 end
 
-sgtitle(sprintf('Complex-YOLOv4 (epochs=%d, bs=%d, lr=%.4f)', ...
+sgtitle(sprintf('YOLOv4 (epochs=%d, bs=%d, lr=%.4f)', ...
     MAX_EPOCHS, MINI_BATCH_SIZE, INIT_LR));
 saveas(gcf, fullfile(MODEL_DIR, sprintf('training_curves_%s.png', timestamp)));
 fprintf('Training curves saved.\n');
