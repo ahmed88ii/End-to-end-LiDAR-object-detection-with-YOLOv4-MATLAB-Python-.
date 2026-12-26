@@ -6,7 +6,7 @@
 
 This bachelor's thesis project converts Livox scans into 2D bird's-eye-view (BEV) images and detects cars and pedestrians with MATLAB's `yolov4ObjectDetector`. The published detector returns axis-aligned boxes in the BEV image.
 
-**Average precision reported in the thesis:** cars **0.496** · pedestrians **0.250**. See [Results](#results) for the evaluation thresholds.
+**Average precision reported in the thesis:** cars **0.496** · pedestrians **0.250**. See [Results](#results).
 
 ---
 
@@ -218,7 +218,6 @@ boxes only (no height or yaw annotations).
 | Aspect | Implementation |
 |--------|---------------|
 | IoU matching | Axis-aligned 2-D BEV rectangle overlap |
-| IoU thresholds | Car: 0.7 / Pedestrian: 0.5 / Cyclist: 0.5 (KITTI-inspired) |
 | AP | 11-point PASCAL VOC interpolation |
 | AOS | Computed with delta_yaw = 0 for all matched detections (no yaw labels available), so **AOS == AP** in practice |
 | GT export format | KITTI-*inspired* field order; 3-D fields (height, location, yaw) are placeholder zeros |
@@ -232,10 +231,10 @@ volumetric IoU and are provided for future use with annotated 3-D datasets.
 
 Average precision reported in the evaluation chapter of the [thesis](docs/Abdelkader-_Ahmed_Thesis%20final%20submission.pdf) on the Livox dataset collected and annotated for the project.
 
-| Class | AP (BEV) | IoU threshold |
-|-------|---------:|--------------:|
-| Car | **0.496** | 0.7 |
-| Pedestrian | **0.250** | 0.5 |
+| Class | AP (BEV) |
+|-------|---------:|
+| Car | **0.496** |
+| Pedestrian | **0.250** |
 
 In one thesis trial, pedestrian detections aligned poorly with the labelled boxes near the sensor. Mean intersection over union was below 0.30 in that trial.
 
